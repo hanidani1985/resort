@@ -90,7 +90,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'test@example.com'],
             [
                 'name' => 'Test User',
-                'password' => 'password',
+                'password' => 'TempPass!2024',
                 'email_verified_at' => now(),
             ]
         );
@@ -183,5 +183,7 @@ MD,
                 'status' => 'active',
             ]
         );
+
+        $this->call(DemoDataSeeder::class);
     }
 }
