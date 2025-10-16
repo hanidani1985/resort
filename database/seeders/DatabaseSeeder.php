@@ -37,6 +37,8 @@ class DatabaseSeeder extends Seeder
             'resortdata create', 'resortdata view', 'resortdata edit', 'resortdata delete',
             'user create', 'user view', 'user edit', 'user delete',
             'bcn create', 'bcn view', 'bcn edit', 'bcn delete',
+            'manage_services', 'edit_service_prices', 'view_unified_bookings',
+            'issue_voucher', 'redeem_voucher', 'manage_contracts', 'view_billing',
         ];
 
         foreach ($permissions as $permission) {
@@ -56,11 +58,18 @@ class DatabaseSeeder extends Seeder
                 'resortdata view', 'resortdata create', 'resortdata edit', 'resortdata delete',
                 'bcn view', 'bcn create', 'bcn edit', 'bcn delete',
                 'user view', 'user edit',
+                'manage_services', 'edit_service_prices', 'view_billing',
             ],
             'Owner' => [
                 'resort view',
                 'resortdata view', 'resortdata create', 'resortdata edit', 'resortdata delete',
                 'bcn view',
+            ],
+            'Staff' => [
+                'redeem_voucher',
+            ],
+            'Finance' => [
+                'view_billing',
             ],
         ];
 
