@@ -44,20 +44,32 @@
                 </thead>
                 <tbody>
                 @forelse($events as $event)
+                    @php
+                        $prices = $event->prices;
+                        $priceValue = optional($prices)->price ?? $event->price ?? 0;
+                        $taxValue = optional($prices)->tax ?? 0;
+                        $channelValue = optional($prices)->chanel_comission ?? 0;
+                        $managementValue = optional($prices)->managment_comission ?? 0;
+                        $ownerProfit = optional($prices)->owner_profit ?? 0;
+                        $isPaid = optional($prices)->payed;
+                        $checkoutIncome = optional($event->incomes);
+                    @endphp
                     <tr>
                         <td class="text-primary">#{{$event->id}}</td>
                         <td>{{substr($event->start_date, 2)}} <br> {{substr($event->end_date, 2)}}</td>
                         <td style="color: {{$event->chanel->color}}">{{$event->chanel->name}}</td>
-                        <td class="text-warning">{{number_format($event->prices->price, 2, ',', ' ')}}</td>
-                        <td>{{$resort->tax}}% = <span class="text-danger">{{number_format($event->prices->tax, 2, ',', ' ')}}</span></td>
-                        <td>{{$event->chanel->comission}}% = <span class="text-danger">{{number_format($event->prices->chanel_comission, 2, ',', ' ')}}</span></td>
-                        <td>{{$resort->comission}}% = <span class="text-danger">{{number_format($event->prices->managment_comission, 2, ',', ' ')}}</span></td>
-                        <td class="text-success">{{number_format($event->prices->owner_profit, 2, ',', ' ')}}</td>
+                        <td class="text-warning">{{number_format($priceValue, 2, ',', ' ')}}</td>
+                        <td>{{$resort->tax}}% = <span class="text-danger">{{number_format($taxValue, 2, ',', ' ')}}</span></td>
+                        <td>{{$event->chanel->comission}}% = <span class="text-danger">{{number_format($channelValue, 2, ',', ' ')}}</span></td>
+                        <td>{{$resort->comission}}% = <span class="text-danger">{{number_format($managementValue, 2, ',', ' ')}}</span></td>
+                        <td class="text-success">{{number_format($ownerProfit, 2, ',', ' ')}}</td>
                         <td>
-                            @if($event->prices->payed == 0)
+                            @if($isPaid === 0)
                                 <span class="text-danger">NO</span>
-                            @else
+                            @elseif($isPaid === 1)
                                 <span class="text-success">YES</span>
+                            @else
+                                <span class="text-muted">n/a</span>
                             @endif
                         </td>
                         <td id="eventrow-{{$event->id}}">
@@ -74,7 +86,7 @@
                                 <span class="text-danger mr-2">NO</span>
                             @else
                                 <span class="text-success">YES</span>
-                                @if($event->prices->payed == 0)
+                                @if($isPaid === 0)
                                     @if(Auth::user()->hasPermissionTo('resortdata delete'))
                                         <button data-url="{{route('reservations.checkout.warning', $event->id)}}" data-type="GET" class="btn btn-theme btn--icon btn-outline-danger quick-btn ml-2" data-toggle="tooltip" data-placement="top" data-original-title="Delete checkout"><i class="zwicon-trash"></i></button>
                                     @endif
@@ -85,10 +97,12 @@
                             @if($event->is_checkout == 0)
                                 <button data-url="{{route('reservations.checkout.create', ['id' => $event->id])}}" data-type="GET" class="btn btn-theme btn--icon quick-btn" data-toggle="tooltip" data-placement="top" data-original-title="Guest checkout"><i class="zwicon-checkmark"></i></button>
                             @else
-                                <button data-url="{{route('reservations.checkout.edit', ['id' => $event->incomes->id])}}" data-type="GET" class="btn btn-theme btn--icon quick-btn" data-toggle="tooltip" data-placement="top" data-original-title="Edit guest checkout"><i class="zwicon-edit-circle"></i></button>
+                                @if($checkoutIncome)
+                                    <button data-url="{{route('reservations.checkout.edit', ['id' => $checkoutIncome->id])}}" data-type="GET" class="btn btn-theme btn--icon quick-btn" data-toggle="tooltip" data-placement="top" data-original-title="Edit guest checkout"><i class="zwicon-edit-circle"></i></button>
+                                @endif
                             @endif
                             <button data-url="{{route('reservations.edit', $event->id)}}" data-type="GET" class="btn btn-theme btn--icon quick-btn" data-toggle="tooltip" data-placement="top" data-original-title="Edit & view reservation"><i class="zwicon-edit-square-feather"></i></button>
-                            @if($event->prices->payed == 0)
+                            @if($isPaid === 0)
                                 <button data-url="{{route('reservations.warning', $event->id)}}" data-type="GET" class="btn btn-theme btn--icon quick-btn" data-toggle="tooltip" data-placement="top" data-original-title="Delete reservation"><i class="zwicon-trash"></i></button>
                             @endif
                         </td>
