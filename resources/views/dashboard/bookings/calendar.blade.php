@@ -43,10 +43,15 @@
     <div class="card">
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <div>
+                <div class="btn-group" role="group">
                     <button class="btn btn-theme btn-sm" data-calendar-action="prev"><i class="zwicon-arrow-left"></i></button>
-                    <button class="btn btn-theme btn-sm ml-1" data-calendar-action="today">Today</button>
-                    <button class="btn btn-theme btn-sm ml-1" data-calendar-action="next"><i class="zwicon-arrow-right"></i></button>
+                    <button class="btn btn-theme btn-sm" data-calendar-action="today">Today</button>
+                    <button class="btn btn-theme btn-sm" data-calendar-action="next"><i class="zwicon-arrow-right"></i></button>
+                </div>
+                <div class="btn-group" role="group">
+                    <button class="btn btn-outline-secondary btn-sm" data-calendar-action="view-month">Month</button>
+                    <button class="btn btn-outline-secondary btn-sm" data-calendar-action="view-week">Week</button>
+                    <button class="btn btn-outline-secondary btn-sm" data-calendar-action="view-day">Day</button>
                 </div>
                 <h4 id="unified-calendar-title" class="mb-0">Calendar</h4>
                 <div></div>
@@ -106,9 +111,13 @@
     </div>
 
     <x-slot name="footer_extend">
+        <link rel="stylesheet" href="{{ asset('admin/resources/vendors/fullcalendar/core/main.css') }}">
+        <link rel="stylesheet" href="{{ asset('admin/resources/vendors/fullcalendar/daygrid/main.css') }}">
+        <link rel="stylesheet" href="{{ asset('admin/resources/vendors/fullcalendar/timegrid/main.css') }}">
         <script src="{{ asset('admin/resources/vendors/fullcalendar/core/main.js') }}"></script>
-        <script src="{{ asset('admin/resources/vendors/fullcalendar/daygrid/main.js') }}"></script>
         <script src="{{ asset('admin/resources/vendors/fullcalendar/interaction/main.js') }}"></script>
+        <script src="{{ asset('admin/resources/vendors/fullcalendar/daygrid/main.js') }}"></script>
+        <script src="{{ asset('admin/resources/vendors/fullcalendar/timegrid/main.js') }}"></script>
         <script src="{{ asset('admin/resources/js/unified-bookings-calendar.js') }}"></script>
     </x-slot>
 </x-dashboard-layout>

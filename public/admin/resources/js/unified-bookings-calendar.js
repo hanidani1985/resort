@@ -18,15 +18,25 @@ $(document).ready(function () {
     }
 
     var calendar = new FullCalendar.Calendar(calendarEl, {
-        plugins: ['interaction', 'dayGrid'],
+        plugins: ['interaction', 'dayGrid', 'timeGrid'],
         headerToolbar: false,
         timeZone: 'local',
         editable: true,
         selectable: true,
+        initialView: 'dayGridMonth',
         events: fetchEvents,
         eventDrop: handleEventDrop,
+        eventResize: handleEventResize,
         dateClick: handleDateClick,
         eventClick: handleEventClick,
+        slotDuration: '00:30:00',
+        slotLabelInterval: '01:00',
+        height: 'auto',
+        businessHours: {
+            daysOfWeek: [1, 2, 3, 4, 5, 6],
+            startTime: '07:00',
+            endTime: '21:00'
+        },
         datesSet: function (info) {
             if (calendarTitle) {
                 calendarTitle.innerText = info.view.title;
@@ -58,11 +68,17 @@ $(document).ready(function () {
     }
 
     function handleDateClick(info) {
-        var selectedType = prompt('Create booking type: "room" or "service"? (Cancel to abort)');
-        if (!selectedType) {
-            return;
+        var viewType = calendar.view.type;
+        var selectedType = 'room';
+        if (viewType.indexOf('timeGrid') !== -1 || serviceSelect.val()) {
+            selectedType = 'service';
+        } else {
+            var promptValue = prompt('Create booking type: "room" or "service"? (Cancel to abort)');
+            if (!promptValue) {
+                return;
+            }
+            selectedType = promptValue.toLowerCase();
         }
-        selectedType = selectedType.toLowerCase();
         if (selectedType === 'room') {
             var resortId = houseSelect.val();
             if (!resortId) {
@@ -92,6 +108,7 @@ $(document).ready(function () {
         } else if (selectedType === 'service') {
             $('#serviceBookingDate').val(info.dateStr);
             $('#serviceBookingDateHidden').val(info.dateStr);
+            $('#serviceBookingSession').val(info.dateStr);
             $('#serviceBookingModal').modal('show');
         }
     }
@@ -123,6 +140,30 @@ $(document).ready(function () {
         });
     }
 
+    function handleEventResize(info) {
+        if (info.event.extendedProps.type !== 'service') {
+            info.revert();
+            return;
+        }
+
+        $.ajax({
+            url: window.location.origin + '/dashboard/ajax/service-sessions/update',
+            method: 'POST',
+            data: {
+                id: info.event.id.replace('service-', ''),
+                start: info.event.startStr,
+                end: info.event.endStr,
+            },
+            success: function () {
+                calendar.refetchEvents();
+            },
+            error: function () {
+                alert('Unable to resize event.');
+                info.revert();
+            }
+        });
+    }
+
     function handleEventClick(info) {
         if (info.event.extendedProps.type === 'room') {
             window.location.href = window.location.origin + '/dashboard/reservations/edit/' + info.event.id.replace('room-', '');
@@ -144,10 +185,23 @@ $(document).ready(function () {
             calendar.prev();
         } else if (action === 'today') {
             calendar.today();
+        } else if (action === 'view-month') {
+            calendar.changeView('dayGridMonth');
+        } else if (action === 'view-week') {
+            calendar.changeView('timeGridWeek');
+        } else if (action === 'view-day') {
+            calendar.changeView('timeGridDay');
         }
     });
 
     houseSelect.add(siteSelect).add(serviceSelect).on('change', function () {
+        if (serviceSelect.val()) {
+            if (calendar.view.type === 'dayGridMonth') {
+                calendar.changeView('timeGridWeek');
+            }
+        } else if (calendar.view.type.indexOf('timeGrid') !== -1 && !houseSelect.val()) {
+            calendar.changeView('dayGridMonth');
+        }
         calendar.refetchEvents();
     });
 });
