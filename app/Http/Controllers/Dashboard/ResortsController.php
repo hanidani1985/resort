@@ -7,8 +7,8 @@ use App\Models\User;
 use App\Models\Resorts;
 use Illuminate\View\View;
 use Illuminate\Http\Request;
-use App\Models\HouseDataSheets;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Str;
 
 class ResortsController extends Controller
 {
@@ -40,17 +40,23 @@ class ResortsController extends Controller
             $validated = $request->validate([
                 'resort_name' => ['required', 'unique:resorts,name'],
                 'owner' => ['required', 'not_in:0'],
+                'resort_number' => ['nullable', 'numeric'],
+                'resort_land_number' => ['nullable', 'string', 'max:255'],
+                'tax' => ['nullable', 'numeric'],
+                'comission' => ['nullable', 'numeric'],
+                'trashold' => ['nullable', 'numeric'],
+                'electric_m_number' => ['nullable', 'string', 'max:255'],
             ]);
             $resort = Resorts::create([
-                'number' => $request->input('resort_number'),
-                'land_number' => $request->input('resort_land_number'),
+                'number' => $request->input('resort_number', 0),
+                'land_number' => $request->input('resort_land_number', ''),
                 'name' => $request->input('resort_name'),
                 'owner_id' => $request->input('owner'),
-                'tax' => $request->input('tax'),
-                'comission' => $request->input('comission'),
-                'trashold' => $request->input('trashold'),
-                'electric_m_number' => $request->input('electric_m_number'),
-                'url' => 'asd'
+                'tax' => $request->input('tax', 0),
+                'comission' => $request->input('comission', 0),
+                'trashold' => $request->input('trashold', 0),
+                'electric_m_number' => $request->input('electric_m_number', ''),
+                'url' => $this->generateSlug($request->input('resort_name')),
             ]);
 
             // Create house data sheet
@@ -81,17 +87,23 @@ class ResortsController extends Controller
             $validated = $request->validate([
                 'resort_name' => ['required', 'unique:resorts,name,'.$id],
                 'owner' => ['required', 'not_in:0'],
+                'resort_number' => ['nullable', 'numeric'],
+                'resort_land_number' => ['nullable', 'string', 'max:255'],
+                'tax' => ['nullable', 'numeric'],
+                'comission' => ['nullable', 'numeric'],
+                'trashold' => ['nullable', 'numeric'],
+                'electric_m_number' => ['nullable', 'string', 'max:255'],
             ]);
             $resort = Resorts::whereId($id)->first();
-            $resort->number = $request->input('resort_number');
-            $resort->land_number = $request->input('resort_land_number');
+            $resort->number = $request->input('resort_number', 0);
+            $resort->land_number = $request->input('resort_land_number', '');
             $resort->name = $request->input('resort_name');
             $resort->owner_id = $request->input('owner');
-            $resort->tax = $request->input('tax');
-            $resort->comission = $request->input('comission');
-            $resort->trashold = $request->input('trashold');
-            $resort->electric_m_number = $request->input('electric_m_number');
-            $resort->url = 'asd';
+            $resort->tax = $request->input('tax', 0);
+            $resort->comission = $request->input('comission', 0);
+            $resort->trashold = $request->input('trashold', 0);
+            $resort->electric_m_number = $request->input('electric_m_number', '');
+            $resort->url = $this->generateSlug($request->input('resort_name'), $id);
             $resort->save();
 
             // Update house data sheet
@@ -126,5 +138,24 @@ class ResortsController extends Controller
         else{
             return redirect()->back();
         }
+    }
+
+    private function generateSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name);
+        $slug = $base;
+        $counter = 1;
+
+        while (
+            Resorts::query()
+                ->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))
+                ->where('url', $slug)
+                ->exists()
+        ) {
+            $slug = $base.'-'.$counter;
+            $counter++;
+        }
+
+        return $slug;
     }
 }
