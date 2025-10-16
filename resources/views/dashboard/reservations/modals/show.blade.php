@@ -6,6 +6,14 @@
 <form action="{{route('reservations.update', $event->id)}}" method="post" class="mt-3">
     @csrf
     @method('PUT')
+    @php
+        $priceRow = $event->prices;
+        $priceValue = optional($priceRow)->price ?? $event->price ?? 0;
+        $taxValue = optional($priceRow)->tax ?? 0;
+        $chanelCommission = optional($priceRow)->chanel_comission ?? 0;
+        $managementCommission = optional($priceRow)->managment_comission ?? 0;
+        $ownerProfit = optional($priceRow)->owner_profit ?? 0;
+    @endphp
     <div class="col">
         <table class="table table-bordered mb-4">
             <tbody>
@@ -31,19 +39,19 @@
                     @if(Auth::user()->hasPermissionTo('resortdata edit'))
                         <td>
                             <div class="input-group">
-                                <input type="number" step="any" name="price" class="form-control" value="{{$event->prices->price}}">
+                                <input type="number" step="any" name="price" class="form-control" value="{{$priceValue}}">
                                 <div class="input-group-append">
                                     <span class="input-group-text">IDR</span><br>
                                 </div>
                             </div>
                         </td>
                     @else
-                        <td class="text-warning">{{number_format($event->prices->price, 2, ',', ' ')}} IDR</td>
+                        <td class="text-warning">{{number_format($priceValue, 2, ',', ' ')}} IDR</td>
                     @endif
                 </tr>
                 <tr>
                     <td>Tax ({{$event->resort->tax}}%):</td>
-                    <td class="text-danger">{{number_format($event->prices->tax, 2, ',', ' ')}}  IDR</td>
+                    <td class="text-danger">{{number_format($taxValue, 2, ',', ' ')}}  IDR</td>
                 </tr>
                 <tr>
                     <td>Booking chanel:</td>
@@ -51,25 +59,25 @@
                         <td>
                             <select class="form-control" name="chanel_id">
                                 @foreach($chanels as $chanel)
-                                    <option value="{{$chanel->id}}" @if($event->chanel->id == $chanel->id) selected @endif>{{$chanel->name}}</option>
+                                    <option value="{{$chanel->id}}" @if(optional($event->chanel)->id == $chanel->id) selected @endif>{{$chanel->name}}</option>
                                 @endforeach
                             </select>
                         </td>
                     @else
-                        <td>{{$event->chanel->name}}</td>
+                        <td>{{optional($event->chanel)->name ?? '—'}}</td>
                     @endif
                 </tr>
                 <tr>
-                    <td>Booking commission ({{$event->chanel->comission}})%</td>
-                    <td class="text-danger">{{number_format($event->prices->chanel_comission, 2, ',', ' ')}} IDR</td>
+                    <td>Booking commission ({{optional($event->chanel)->comission ?? 0}})%</td>
+                    <td class="text-danger">{{number_format($chanelCommission, 2, ',', ' ')}} IDR</td>
                 </tr>
                 <tr>
                     <td>Managment commission ({{$event->resort->comission}}%):</td>
-                    <td class="text-danger">{{number_format($event->prices->managment_comission, 2, ',', ' ')}} IDR</td>
+                    <td class="text-danger">{{number_format($managementCommission, 2, ',', ' ')}} IDR</td>
                 </tr>
                 <tr>
                     <td>Owner's revenue:</td>
-                    <td class="text-success">{{number_format($event->prices->owner_profit, 2, ',', ' ')}} IDR</td>
+                    <td class="text-success">{{number_format($ownerProfit, 2, ',', ' ')}} IDR</td>
                 </tr>
                 @if(Auth::user()->hasPermissionTo('resortdata edit'))
                     <tr>
@@ -101,4 +109,3 @@
         @endif
     </div>
 </form>
-
