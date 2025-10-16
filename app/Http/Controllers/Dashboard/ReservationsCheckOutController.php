@@ -25,10 +25,15 @@ class ReservationsCheckOutController extends Controller
         $user = Auth::user();
         if ($user->hasPermissionTo('resortdata create')) {
             $services = [];
-            if (count($request->input('service')) > 0) {
-                foreach ($request->input('service') as $k => $service) {
-                    if ($service != 0) {
-                        array_push($services, ['service' => $service, 'price' => $request->input('price.' . $k)]);
+            $serviceRows = $request->input('service', []);
+            if (!empty($serviceRows)) {
+                foreach ($serviceRows as $k => $service) {
+                    $priceValue = $request->input('price.'.$k, 0);
+                    if (!empty($service) && $service != 0) {
+                        $services[] = [
+                            'service' => $service,
+                            'price' => (float) $priceValue,
+                        ];
                     }
                 }
             }
@@ -61,10 +66,15 @@ class ReservationsCheckOutController extends Controller
         $user = Auth::user();
         if ($user->hasPermissionTo('resortdata edit')) {
             $services = [];
-            if (count($request->input('service')) > 0) {
-                foreach ($request->input('service') as $k => $service) {
-                    if ($service != 0) {
-                        array_push($services, ['service' => $service, 'price' => $request->input('price.' . $k)]);
+            $serviceRows = $request->input('service', []);
+            if (!empty($serviceRows)) {
+                foreach ($serviceRows as $k => $service) {
+                    $priceValue = $request->input('price.'.$k, 0);
+                    if (!empty($service) && $service != 0) {
+                        $services[] = [
+                            'service' => $service,
+                            'price' => (float) $priceValue,
+                        ];
                     }
                 }
             }
