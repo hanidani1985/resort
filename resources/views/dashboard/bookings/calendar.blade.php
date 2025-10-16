@@ -29,7 +29,7 @@
                     <select class="form-control" id="calendarServiceSelect" name="service_id">
                         <option value="">Any service</option>
                         @foreach($services as $service)
-                            <option value="{{ $service->id }}" data-site="{{ $service->site_id }}">{{ $service->name }} @if($service->site) ({{ $service->site->name }}) @endif</option>
+                            <option value="{{ $service->id }}" data-site="{{ $service->site_id }}" data-duration="{{ $service->default_duration_min ?? 60 }}" data-currency="USD">{{ $service->name }} @if($service->site) ({{ $service->site->name }}) @endif</option>
                         @endforeach
                     </select>
                 </div>
@@ -60,6 +60,26 @@
         </div>
     </div>
 
+    <div class="modal fade" id="bookingTypeModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create booking</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>Select what type of booking you want to create for <span id="bookingTypeDate" class="font-weight-bold"></span>.</p>
+                    <div class="d-flex justify-content-around">
+                        <button type="button" class="btn btn-theme" id="bookingTypeRoom">Room booking</button>
+                        <button type="button" class="btn btn-theme" id="bookingTypeService">Service booking</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="modal fade" id="serviceBookingModal" tabindex="-1" role="dialog" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
@@ -78,14 +98,14 @@
                             <select class="form-control" name="service_id" id="serviceBookingService" required>
                                 <option value="">Select service</option>
                                 @foreach($services as $service)
-                                    <option value="{{ $service->id }}" data-site="{{ $service->site_id }}">{{ $service->name }} @if($service->site) ({{ $service->site->name }}) @endif</option>
+                                    <option value="{{ $service->id }}" data-site="{{ $service->site_id }}" data-duration="{{ $service->default_duration_min ?? 60 }}" data-currency="USD">{{ $service->name }} @if($service->site) ({{ $service->site->name }}) @endif</option>
                                 @endforeach
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="serviceBookingSession">Session</label>
-                            <input type="text" class="form-control" name="session_starts_at" id="serviceBookingSession" placeholder="Start datetime (optional)">
-                            <small class="form-text text-muted">Format: YYYY-MM-DD HH:MM</small>
+                            <label for="serviceBookingSession">Session start</label>
+                            <input type="datetime-local" class="form-control" name="session_starts_at" id="serviceBookingSession" required>
+                            <small class="form-text text-muted">Adjusted end time: <span id="serviceBookingEndDisplay">-</span></small>
                         </div>
                         <div class="form-group">
                             <label for="serviceBookingCurrency">Currency</label>
@@ -106,6 +126,13 @@
                         <button type="submit" class="btn btn-theme">Create booking</button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="serviceBookingDetailModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+            <div class="modal-content" id="serviceBookingDetailContent">
             </div>
         </div>
     </div>

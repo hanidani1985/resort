@@ -131,6 +131,15 @@ class ServiceBookingsController extends Controller
         return view('dashboard.service_bookings.show', compact('booking'));
     }
 
+    public function showModal(ServiceBooking $booking)
+    {
+        $this->authorize('view_unified_bookings');
+
+        $booking->load(['service.site', 'session', 'voucher', 'contract']);
+
+        return view('dashboard.service_bookings.modals.show', compact('booking'));
+    }
+
     public function markPaid(
         Request $request,
         ServiceBooking $booking,

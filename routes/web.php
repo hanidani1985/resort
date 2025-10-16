@@ -112,6 +112,7 @@ Route::prefix('dashboard')->middleware(['auth', 'verified'])->group(function(){
 
         Route::post('reservations/update-dates', [ReservationsController::class, 'updateDatesAjax']);
         Route::post('service-sessions/update', [ServiceBookingsController::class, 'updateSessionDates']);
+        Route::get('service-bookings/{booking}', [ServiceBookingsController::class, 'showModal']);
 
         Route::post('housedata/img-upload', [HouseDataController::class, 'imgUpload']);
         Route::post('housedata/img-delete', [HouseDataController::class, 'imgDelete']);
