@@ -11,7 +11,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(\App\Services\PriceResolver::class);
+        $this->app->singleton(\App\Services\VoucherSigner::class);
+        $this->app->singleton(\App\Services\ContractRenderer::class);
     }
 
     /**
