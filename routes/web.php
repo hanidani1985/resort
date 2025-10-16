@@ -11,6 +11,10 @@ use App\Http\Controllers\Dashboard\PermissionsController;
 use App\Http\Controllers\Dashboard\ReservationsController;
 use App\Http\Controllers\Dashboard\BookingChanelsController;
 use App\Http\Controllers\Dashboard\ReservationsCheckOutController;
+use App\Http\Controllers\Dashboard\ServicesController;
+use App\Http\Controllers\Dashboard\ServiceBookingsController;
+use App\Http\Controllers\Dashboard\VouchersController;
+use App\Http\Controllers\Dashboard\ContractsController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -42,6 +46,23 @@ Route::prefix('dashboard')->middleware(['auth', 'verified'])->group(function(){
     /** Booking chanels **/
     Route::resource('booking-chanels', BookingChanelsController::class)->except(['show']);
     Route::get('booking-chanels/{id}/warning', [BookingChanelsController::class, 'destroyWarning'])->name('booking-chanels.warning');
+
+    /** Services **/
+    Route::resource('services', ServicesController::class)->except(['show']);
+
+    /** Service bookings **/
+    Route::post('service-bookings', [ServiceBookingsController::class, 'store'])->name('service-bookings.store');
+    Route::get('service-bookings/{booking}', [ServiceBookingsController::class, 'show'])->name('service-bookings.show');
+    Route::post('service-bookings/{booking}/mark-paid', [ServiceBookingsController::class, 'markPaid'])->name('service-bookings.mark-paid');
+
+    /** Vouchers **/
+    Route::post('vouchers/{booking}/issue', [VouchersController::class, 'issue'])->name('vouchers.issue');
+    Route::get('vouchers/verify', [VouchersController::class, 'verify'])->name('vouchers.verify');
+    Route::post('vouchers/redeem', [VouchersController::class, 'redeem'])->name('vouchers.redeem');
+
+    /** Contracts **/
+    Route::post('contracts/{booking}/generate', [ContractsController::class, 'generate'])->name('contracts.generate');
+    Route::post('contracts/{contract}/sign', [ContractsController::class, 'sign'])->name('contracts.sign');
 
     /** Reservations **/
     Route::get('reservations/{id}', [ReservationsController::class, 'index'])->name('reservations.index');

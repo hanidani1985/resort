@@ -2,6 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\ContractTemplate;
+use App\Models\Service;
+use App\Models\ServicePricingRule;
+use App\Models\ServiceSession;
 use App\Models\Site;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -18,7 +22,7 @@ class DatabaseSeeder extends Seeder
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        Site::firstOrCreate(
+        $site = Site::firstOrCreate(
             ['host' => 'dive.local.test'],
             [
                 'name' => 'Dive Demo',
@@ -91,5 +95,62 @@ class DatabaseSeeder extends Seeder
         );
 
         $user->syncRoles(['Developer']);
+
+        $service = Service::firstOrCreate(
+            ['slug' => 'motorbike-rental-airport-resort'],
+            [
+                'site_id' => $site->id,
+                'category' => 'rentsumba',
+                'name' => 'Motorbike Rental (Airport ↔ Resort)',
+                'description' => 'Airport pickup and drop-off motorbike rental package.',
+                'status' => 'active',
+                'default_duration_min' => 120,
+                'capacity' => 6,
+            ]
+        );
+
+        ServicePricingRule::firstOrCreate(
+            [
+                'service_id' => $service->id,
+                'tier' => 'public',
+                'currency' => 'USD',
+                'price_minor' => 6500,
+            ],
+            [
+                'tax_rate' => 10,
+                'priority' => 10,
+                'active' => true,
+            ]
+        );
+
+        ServiceSession::firstOrCreate(
+            [
+                'service_id' => $service->id,
+                'starts_at' => now()->addDay()->setTime(8, 0),
+            ],
+            [
+                'ends_at' => now()->addDay()->setTime(12, 0),
+                'capacity' => 6,
+                'status' => 'scheduled',
+            ]
+        );
+
+        ContractTemplate::firstOrCreate(
+            ['name' => 'Default Service Contract'],
+            [
+                'scope' => 'global',
+                'body_md' => <<<'MD'
+## Service Agreement
+
+Thank you for choosing **{{ $service->name }}**.
+
+- Booking reference: {{ $booking->id }}
+- Service date: {{ optional($booking->session?->starts_at)->format('Y-m-d H:i') ?? 'TBA' }}
+
+Please review and sign to confirm the agreement.
+MD,
+                'status' => 'active',
+            ]
+        );
     }
 }
