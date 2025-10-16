@@ -30,7 +30,10 @@
                     <button class="thumb-nav left">&#10094;</button>
                     <div class="thumbnail-container">
                         <img src="{{asset('front/images/houses/'.$data->main_img)}}" data-index="0" alt="{{$data->house->name.'-cover'}}">
-                        @foreach($data->images as $k => $img)
+                        @php
+                            $galleryImages = is_array($data->images) ? $data->images : [];
+                        @endphp
+                        @foreach($galleryImages as $k => $img)
                             <img src="{{asset('front/images/houses/'.$img)}}" data-index="{{$k+1}}" alt="{{$data->house->name.'-'.($k+1)}}">
                         @endforeach
                     </div>
@@ -39,10 +42,15 @@
             </div>
             <div class="col-md-4">
                 @php
+                    $bedroomOne = is_array($data->bedroom_1) ? $data->bedroom_1 : ['size' => 0];
+                    $bedroomTwo = is_array($data->bedroom_2) ? $data->bedroom_2 : ['size' => 0];
+                    $bedroomThree = is_array($data->bedroom_3) ? $data->bedroom_3 : ['size' => 0];
+
                     $bedrooms = 0;
-                    if($data->bedroom_1['size'] > 0): $bedrooms++; endif;
-                    if($data->bedroom_2['size'] > 0): $bedrooms++; endif;
-                    if($data->bedroom_3['size'] > 0): $bedrooms++; endif;
+                    if(($bedroomOne['size'] ?? 0) > 0): $bedrooms++; endif;
+                    if(($bedroomTwo['size'] ?? 0) > 0): $bedrooms++; endif;
+                    if(($bedroomThree['size'] ?? 0) > 0): $bedrooms++; endif;
+
                     $bathrooms = 0;
                     if($data->bathroom_1 != 0): $bathrooms++; endif;
                     if($data->bathroom_2 != 0): $bathrooms++; endif;
