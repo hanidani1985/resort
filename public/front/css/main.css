@@ -1,0 +1,154 @@
+body{
+    /*background-color: beige;*/
+    padding-bottom: 80px;
+}
+.colored-container{
+    background-color: cornsilk;
+    padding: 15px;
+    border-radius: 5px;
+    border: 3px solid;
+    border-color: antiquewhite;
+}
+.top-h1{
+    font-size: 2.5rem;
+    color: lightseagreen;
+    font-weight: bold;
+    border: 0px solid antiquewhite;
+    border-bottom-width: 3px;
+    padding: 5px 0px;
+    margin-bottom: 15px;
+}
+h5:after{
+    width: 100%;
+    content: '';
+    border: 0px solid #055160;
+    border-top-width: 1px;
+    display: block;
+    margin-top: 3px;
+}
+/* Book Now */
+.fixed-date-picker {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: #ffc107;
+    padding: 10px 15px;
+    /* border-top: 2px solid #ccc; */
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+    z-index: 11;
+}
+.ui-datepicker {
+    /*top: 290px !important;*/
+    z-index: 9999 !important;
+    font-size: 16px;
+}
+.ui-widget-header {
+    background: #77CC6D;
+}
+
+.ui-widget-content .ui-state-default:hover{
+    background: #77CC6D;
+    border-radius: 2px;
+}
+/* Gallery */
+.thumbnail-container {
+    display: flex;
+    gap: 10px;
+    overflow: hidden;
+    width: 80%;
+    margin: 0 auto;
+    position: relative;
+    white-space: nowrap;
+}
+.thumbnail-container img {
+    height: 80px;
+    object-fit: cover;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.thumbnail-container img.active {
+    border: 3px solid cornflowerblue;
+}
+.gallery-container {
+    text-align: center;
+    position: relative;
+    width: 100%;
+    height: 500px;
+    overflow: hidden;
+}
+.gallery-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    cursor: pointer;
+}
+.nav-arrow, .thumb-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 2rem;
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    padding: 10px;
+    z-index: 10;
+}
+.nav-arrow.left, .thumb-nav.left { left: 10px; }
+.nav-arrow.right, .thumb-nav.right { right: 10px; }
+.lightbox {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+    display: flex;
+}
+.lightbox img {
+    max-width: 90%;
+    max-height: 90%;
+    display: block;
+    margin: auto;
+}
+.lightbox .nav-arrow {
+    font-size: 3rem;
+}
+.lightbox .close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 2rem;
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+
+/* Alapértelmezett blokkos megjelenés (mobil) */
+.list-group-md-horizontal {
+    display: block;
+}
+.list-group-md-horizontal > li {
+    margin-bottom: 20px;
+}
+
+@media (min-width: 768px) {
+    .list-group-md-horizontal {
+        display: flex;
+        flex-direction: row;
+    }
+    .list-group-md-horizontal > li {
+        margin-bottom: 0px;
+    }
+    .list-group-md-horizontal .list-group-item {
+        flex: 1 1 0;
+    }
+}

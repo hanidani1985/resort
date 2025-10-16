@@ -1,0 +1,81 @@
+/************* LIVE ****************/
+//env SETUP
+    - SITENAME = "Sitename" ->
+
+/************* DEFAULT *************/
+//Roles
+ - Delete role átnézni (user leválasztás)
+
+//User
+- User Controller todo
+
+// Resort
+- resort delete -> rows delete
+    - reservations delete
+    - data sheet delete
+
+// Reservations
+- destroy
+    -> paid not destroyable
+    -> checkout data? checkout not destroyable
+
+// ResortData controller
+- getResortData -> get sorrend
+
+/************** INFO ***************/
+all pass: asdqwe123
+
+/*********** 2 ETAP ****************/
+##- Booking chanels
+##    - auto collect opció
+##        - autó colect naptárnál amikor felkerül
+
+##- Naptár
+    ## - Channel Paid
+    ##    - Nincs
+    ##    - Részben
+    ##    - Teljes (az auto collect egyből teljes)
+    ## - Kicsekkolás
+    ##   - Elszámolásba csak a kicsekkolt foglalások kerülnek
+    ##   - Kicsekkolás törlése
+    ##   - Modal kitölthető infókkal
+    ##       - Report adatbázisba mentésre kerül
+    ##       - "Nah most stabilizalodtam, szal ami a kimutatáshoz valójában fontos lenne a kicskkolasnal az extrák (a szallas mar ugye szamolva lett)
+    ##       -  Esetleg ugy tudnam pl elkepzelni h add income gomb, az hozza ad egy sort h ár... Melette legordulobe megadjuk a kategóriákat
+    ##         (restaurant consumption, spa, laundry, fishing, diving, rental, cleaning fee, other fees)"
+
+##- Dashboard home
+##    - Kártyás elrendezés az apartmanokhoz
+
+##- Resorts
+##    - House number hozzáadása integer
+##    - Land Number
+##    - Electric meter number
+
+## - Resorts átnevezés mindenhol Houses-re
+- A "tartalék" az valójában hazánkent (haztipusonkent) változik. Talan ha megtudunk addni egy olyan mezőt h payout trashold (ahol megadjuk h mekkora összeg)
+
+## - House front kezelés full
+    ## - https://docs.google.com/spreadsheets/d/1YEaOd1B-6XwQEUZJq_2R-ZqIqeotvTZwfeWYH-8q4MU/edit?gid=0#gid=0
+    ## - lakás kreáláskor ami mindenkinek van azt előre berakni a checkekbe!!!
+    ## - fronton van no db adat mint a smoke és a room service!!!
+
+#EGYELŐRE KIMARAD ---------------------------------------------------->
+| - Checking form                                                     |
+|     - Minden foglaláshoz társítva (foglalás hashel összekapcsolva)  |
+|     - Minta https://resort.sumbaparadise.com/checkin/               |
+|     - Fridge rész nem kell                                          |
+---------------------------------------------------------------------->
+
+
+
+
+
+
+
+
+A ballance mellett pedig van egy withdrawable amount, az az osszeg amennyi kifozetheto
+
+email account:
+website@sumbaparadise.com
+pass: #SmbPrdise1278!!

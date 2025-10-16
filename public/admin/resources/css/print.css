@@ -1,0 +1,33 @@
+#barcodePrint{
+    visibility: hidden;
+}
+.printCode{
+    text-align: left;
+    margin-bottom: 30px;
+    font-size: 14px;
+    border: 1px solid black;
+    padding: 5px;
+}
+.barcode-response{
+    margin-bottom: 10px;
+}
+
+@media print {
+    body > *{
+        visibility: hidden;
+    }
+    #printArea > *{
+        position: absolute;
+        top: -120px;
+        left: 0px;
+        width: 100%;
+        /*border: 1px solid black;*/
+        visibility: visible !important;
+    }
+    .printable{
+        color: black;
+    }
+    .printable table{
+        width: 100%;
+    }
+}
