@@ -10,6 +10,7 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     app(PermissionRegistrar::class)->forgetCachedPermissions();
     Permission::firstOrCreate(['name' => 'manage_services', 'guard_name' => 'web']);
+    Permission::firstOrCreate(['name' => 'view_unified_bookings', 'guard_name' => 'web']);
 });
 
 it('renders the locations index for authorized users', function () {
