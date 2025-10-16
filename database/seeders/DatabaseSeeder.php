@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Site;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
@@ -16,6 +17,18 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        Site::firstOrCreate(
+            ['host' => 'dive.local.test'],
+            [
+                'name' => 'Dive Demo',
+                'theme' => 'default',
+                'settings_json' => [
+                    'currency' => 'USD',
+                ],
+                'is_active' => true,
+            ]
+        );
 
         $permissions = [
             'role create', 'role view', 'role edit', 'role delete',
