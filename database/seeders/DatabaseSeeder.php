@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\ContractTemplate;
+use App\Models\Location;
 use App\Models\Service;
 use App\Models\ServicePricingRule;
 use App\Models\ServiceSession;
@@ -96,6 +97,28 @@ class DatabaseSeeder extends Seeder
 
         $user->syncRoles(['Developer']);
 
+        $airport = Location::firstOrCreate(
+            ['slug' => 'sumba-airport'],
+            [
+                'name' => 'Sumba Airport',
+                'type' => 'airport',
+                'lat' => -9.6700000,
+                'lng' => 119.4880000,
+                'area' => 'Southwest Sumba',
+            ]
+        );
+
+        $resortLocation = Location::firstOrCreate(
+            ['slug' => 'paradise-resort'],
+            [
+                'name' => 'Paradise Resort',
+                'type' => 'resort',
+                'lat' => -9.7080000,
+                'lng' => 119.4200000,
+                'area' => 'Wanokaka',
+            ]
+        );
+
         $service = Service::firstOrCreate(
             ['slug' => 'motorbike-rental-airport-resort'],
             [
@@ -106,8 +129,16 @@ class DatabaseSeeder extends Seeder
                 'status' => 'active',
                 'default_duration_min' => 120,
                 'capacity' => 6,
+                'start_location_id' => $airport->id,
+                'end_location_id' => $resortLocation->id,
             ]
         );
+
+        $service->fill([
+            'site_id' => $site->id,
+            'start_location_id' => $airport->id,
+            'end_location_id' => $resortLocation->id,
+        ])->save();
 
         ServicePricingRule::firstOrCreate(
             [

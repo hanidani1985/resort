@@ -5,6 +5,6 @@
 
     <form action="{{ route('services.store') }}" method="POST">
         @csrf
-        @include('dashboard.services.partials.form', ['service' => null])
+        @include('dashboard.services.partials.form', ['service' => null, 'locations' => $locations])
     </form>
 </x-dashboard-layout>

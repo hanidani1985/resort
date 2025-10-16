@@ -15,6 +15,7 @@ use App\Http\Controllers\Dashboard\ServicesController;
 use App\Http\Controllers\Dashboard\ServiceBookingsController;
 use App\Http\Controllers\Dashboard\VouchersController;
 use App\Http\Controllers\Dashboard\ContractsController;
+use App\Http\Controllers\Dashboard\LocationsController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -63,6 +64,9 @@ Route::prefix('dashboard')->middleware(['auth', 'verified'])->group(function(){
     /** Contracts **/
     Route::post('contracts/{booking}/generate', [ContractsController::class, 'generate'])->name('contracts.generate');
     Route::post('contracts/{contract}/sign', [ContractsController::class, 'sign'])->name('contracts.sign');
+
+    /** Locations **/
+    Route::resource('locations', LocationsController::class)->except(['show']);
 
     /** Reservations **/
     Route::get('reservations/{id}', [ReservationsController::class, 'index'])->name('reservations.index');

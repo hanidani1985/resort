@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Models\Location;
 use App\Models\Service;
 use App\Models\Site;
 use Illuminate\Http\RedirectResponse;
@@ -32,7 +33,9 @@ class ServicesController extends Controller
     {
         $this->authorize('manage_services');
 
-        return view('dashboard.services.create');
+        $locations = Location::orderBy('name')->get();
+
+        return view('dashboard.services.create', compact('locations'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -48,6 +51,8 @@ class ServicesController extends Controller
             'default_duration_min' => ['nullable', 'integer', 'min:0'],
             'capacity' => ['nullable', 'integer', 'min:0'],
             'beds24_widget_url' => ['nullable', 'url'],
+            'start_location_id' => ['nullable', 'exists:locations,id'],
+            'end_location_id' => ['nullable', 'exists:locations,id'],
         ]);
 
         $site = app(Site::class);
@@ -68,7 +73,9 @@ class ServicesController extends Controller
 
         $this->ensureSiteContext($service);
 
-        return view('dashboard.services.edit', compact('service'));
+        $locations = Location::orderBy('name')->get();
+
+        return view('dashboard.services.edit', compact('service', 'locations'));
     }
 
     public function update(Request $request, Service $service): RedirectResponse
@@ -86,6 +93,8 @@ class ServicesController extends Controller
             'default_duration_min' => ['nullable', 'integer', 'min:0'],
             'capacity' => ['nullable', 'integer', 'min:0'],
             'beds24_widget_url' => ['nullable', 'url'],
+            'start_location_id' => ['nullable', 'exists:locations,id'],
+            'end_location_id' => ['nullable', 'exists:locations,id'],
         ]);
 
         $slug = $validated['slug'] ?? Str::slug($validated['name']);

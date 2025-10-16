@@ -64,6 +64,13 @@
                     </a>
                 </li>
             @endif
+            @if(Auth::user()->hasPermissionTo('manage_services'))
+                <li class="{{ Request::segment(2) === 'locations' ? 'navigation__active' : 'navigation' }}">
+                    <a href="{{ route('locations.index') }}">
+                        <i class="zwicon-map"></i> Locations
+                    </a>
+                </li>
+            @endif
             <li><hr /></li>
             <li class="text-warning">Houses <i class="zwicon-arrow-down"></i></li>
             <li><hr /></li>

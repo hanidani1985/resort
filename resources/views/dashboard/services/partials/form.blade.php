@@ -1,6 +1,8 @@
 <div class="card">
     <div class="card-body">
         <h4 class="card-title">Service details</h4>
+        @php $locationsList = $locations ?? collect(); @endphp
+
         <div class="row">
             <div class="col-md-6">
                 <div class="form-group">
@@ -46,6 +48,30 @@
                 <div class="form-group">
                     <label>Capacity</label>
                     <input type="number" name="capacity" class="form-control" value="{{ old('capacity', optional($service)->capacity) }}" min="0">
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Start location</label>
+                    <select name="start_location_id" class="form-control">
+                        <option value="">— Select —</option>
+                        @foreach($locationsList as $loc)
+                            <option value="{{ $loc->id }}" @selected(old('start_location_id', optional($service)->start_location_id) == $loc->id)>{{ $loc->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>End location</label>
+                    <select name="end_location_id" class="form-control">
+                        <option value="">— Select —</option>
+                        @foreach($locationsList as $loc)
+                            <option value="{{ $loc->id }}" @selected(old('end_location_id', optional($service)->end_location_id) == $loc->id)>{{ $loc->name }}</option>
+                        @endforeach
+                    </select>
                 </div>
             </div>
         </div>

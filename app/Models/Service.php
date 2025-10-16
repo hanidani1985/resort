@@ -49,4 +49,14 @@ class Service extends Model
     {
         return $this->hasMany(ServiceBooking::class);
     }
+
+    public function startLocation()
+    {
+        return $this->belongsTo(Location::class, 'start_location_id');
+    }
+
+    public function endLocation()
+    {
+        return $this->belongsTo(Location::class, 'end_location_id');
+    }
 }

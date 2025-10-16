@@ -6,6 +6,6 @@
     <form action="{{ route('services.update', $service) }}" method="POST">
         @csrf
         @method('PUT')
-        @include('dashboard.services.partials.form', ['service' => $service])
+        @include('dashboard.services.partials.form', ['service' => $service, 'locations' => $locations])
     </form>
 </x-dashboard-layout>
