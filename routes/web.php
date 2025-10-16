@@ -16,6 +16,7 @@ use App\Http\Controllers\Dashboard\ServiceBookingsController;
 use App\Http\Controllers\Dashboard\VouchersController;
 use App\Http\Controllers\Dashboard\ContractsController;
 use App\Http\Controllers\Dashboard\LocationsController;
+use App\Http\Controllers\Dashboard\UnifiedBookingsController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -67,6 +68,9 @@ Route::prefix('dashboard')->middleware(['auth', 'verified'])->group(function(){
 
     /** Locations **/
     Route::resource('locations', LocationsController::class)->except(['show']);
+
+    /** Unified bookings **/
+    Route::get('bookings', [UnifiedBookingsController::class, 'index'])->name('bookings.index');
 
     /** Reservations **/
     Route::get('reservations/{id}', [ReservationsController::class, 'index'])->name('reservations.index');

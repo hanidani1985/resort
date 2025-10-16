@@ -71,6 +71,13 @@
                     </a>
                 </li>
             @endif
+            @if(Auth::user()->hasPermissionTo('view_unified_bookings'))
+                <li class="{{ Request::segment(2) === 'bookings' ? 'navigation__active' : 'navigation' }}">
+                    <a href="{{ route('bookings.index') }}">
+                        <i class="zwicon-calendar"></i> Unified bookings
+                    </a>
+                </li>
+            @endif
             <li><hr /></li>
             <li class="text-warning">Houses <i class="zwicon-arrow-down"></i></li>
             <li><hr /></li>
