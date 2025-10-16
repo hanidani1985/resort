@@ -57,6 +57,13 @@
                     </a>
                 </li>
             @endif
+            @if(Auth::user()->hasAnyPermission(['manage_services', 'edit_service_prices']))
+                <li class="{{ Request::segment(2) === 'services' ? 'navigation__active' : 'navigation' }}">
+                    <a href="{{route('services.index')}}">
+                        <i class="zwicon-airplay"></i> Services
+                    </a>
+                </li>
+            @endif
             <li><hr /></li>
             <li class="text-warning">Houses <i class="zwicon-arrow-down"></i></li>
             <li><hr /></li>
