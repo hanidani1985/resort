@@ -11,3 +11,4 @@
 - Step 4: Added locations module (run: `php artisan migrate --path=database/migrations/2025_10_16_074233_create_locations_table.php` then `php artisan db:seed`).
 - Step 5a: Added unified bookings calendar & drag/drop updates (assets: `npm run dev` or rebuild Vite bundle if needed`).
 - Demo seed data maintained via `DemoDataSeeder` (run standard `php artisan db:seed`).
+- Added contract template manager & voucher list (permissions: `manage_contracts`, `view_billing`).

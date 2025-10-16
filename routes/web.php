@@ -16,6 +16,7 @@ use App\Http\Controllers\Dashboard\ServiceBookingsController;
 use App\Http\Controllers\Dashboard\VouchersController;
 use App\Http\Controllers\Dashboard\ContractsController;
 use App\Http\Controllers\Dashboard\LocationsController;
+use App\Http\Controllers\Dashboard\ContractTemplateController;
 use App\Http\Controllers\Dashboard\CalendarController;
 use App\Http\Controllers\Dashboard\UnifiedBookingsController;
 
@@ -59,11 +60,13 @@ Route::prefix('dashboard')->middleware(['auth', 'verified'])->group(function(){
     Route::post('service-bookings/{booking}/mark-paid', [ServiceBookingsController::class, 'markPaid'])->name('service-bookings.mark-paid');
 
     /** Vouchers **/
+    Route::get('vouchers', [VouchersController::class, 'index'])->name('vouchers.index');
     Route::post('vouchers/{booking}/issue', [VouchersController::class, 'issue'])->name('vouchers.issue');
     Route::get('vouchers/verify', [VouchersController::class, 'verify'])->name('vouchers.verify');
     Route::post('vouchers/redeem', [VouchersController::class, 'redeem'])->name('vouchers.redeem');
 
     /** Contracts **/
+    Route::resource('contract-templates', ContractTemplateController::class)->except(['show']);
     Route::post('contracts/{booking}/generate', [ContractsController::class, 'generate'])->name('contracts.generate');
     Route::post('contracts/{contract}/sign', [ContractsController::class, 'sign'])->name('contracts.sign');
 

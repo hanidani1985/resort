@@ -71,6 +71,20 @@
                     </a>
                 </li>
             @endif
+            @if(Auth::user()->can('manage_contracts'))
+                <li class="{{ Request::segment(2) === 'contract-templates' ? 'navigation__active' : 'navigation' }}">
+                    <a href="{{ route('contract-templates.index') }}">
+                        <i class="zwicon-file-text"></i> Contract templates
+                    </a>
+                </li>
+            @endif
+            @if(Auth::user()->can('view_billing'))
+                <li class="{{ Request::segment(2) === 'vouchers' ? 'navigation__active' : 'navigation' }}">
+                    <a href="{{ route('vouchers.index') }}">
+                        <i class="zwicon-ticket"></i> Vouchers
+                    </a>
+                </li>
+            @endif
             @if(Auth::user()->hasPermissionTo('view_unified_bookings'))
                 <li class="{{ Request::segment(2) === 'bookings' ? 'navigation__active' : 'navigation' }}">
                     <a href="{{ route('bookings.index') }}">

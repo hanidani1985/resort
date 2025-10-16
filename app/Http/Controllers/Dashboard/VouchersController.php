@@ -14,9 +14,39 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 
 class VouchersController extends Controller
 {
+    public function index(Request $request): View
+    {
+        if (! Auth::user()->can('view_billing')) {
+            abort(403);
+        }
+
+        $site = app(Site::class);
+
+        $query = Voucher::query()->with(['booking.service.site']);
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        if ($request->filled('code')) {
+            $query->where('code', 'like', '%' . $request->input('code') . '%');
+        }
+
+        if ($site && $site->is_active && $site->id) {
+            $query->whereHas('booking', function ($builder) use ($site) {
+                $builder->where('site_id', $site->id);
+            });
+        }
+
+        $vouchers = $query->orderByDesc('created_at')->paginate(20);
+
+        return view('dashboard.vouchers.index', compact('vouchers'));
+    }
+
     public function issue(ServiceBooking $booking, VoucherSigner $signer): RedirectResponse
     {
         $this->authorize('issue_voucher');

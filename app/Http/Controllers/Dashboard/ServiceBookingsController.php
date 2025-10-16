@@ -135,6 +135,8 @@ class ServiceBookingsController extends Controller
     {
         $this->authorize('view_unified_bookings');
 
+        $this->ensureSiteContext($booking->service);
+
         $booking->load(['service.site', 'session', 'voucher', 'contract']);
 
         return view('dashboard.service_bookings.modals.show', compact('booking'));
