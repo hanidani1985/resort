@@ -16,6 +16,7 @@ use App\Http\Controllers\Dashboard\ServiceBookingsController;
 use App\Http\Controllers\Dashboard\VouchersController;
 use App\Http\Controllers\Dashboard\ContractsController;
 use App\Http\Controllers\Dashboard\LocationsController;
+use App\Http\Controllers\Dashboard\CalendarController;
 use App\Http\Controllers\Dashboard\UnifiedBookingsController;
 
 Route::get('/', function () {
@@ -106,7 +107,11 @@ Route::prefix('dashboard')->middleware(['auth', 'verified'])->group(function(){
         Route::get('calendar/get-events', [ReservationsController::class, 'getEvents']);
         Route::get('calendar/set-event-with-date', [ReservationsController::class, 'createWithDate']);
         Route::get('calendar/get-event', [ReservationsController::class, 'getEvent']);
+        Route::get('calendar/unified-events', [CalendarController::class, 'events']);
         Route::post('get-reservation-checkout-incomerow', [ReservationsCheckOutController::class, 'getIncomeRow']);
+
+        Route::post('reservations/update-dates', [ReservationsController::class, 'updateDatesAjax']);
+        Route::post('service-sessions/update', [ServiceBookingsController::class, 'updateSessionDates']);
 
         Route::post('housedata/img-upload', [HouseDataController::class, 'imgUpload']);
         Route::post('housedata/img-delete', [HouseDataController::class, 'imgDelete']);

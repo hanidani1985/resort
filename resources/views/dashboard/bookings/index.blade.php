@@ -33,14 +33,24 @@
                 </div>
                 <div class="col-md-2">
                     <div class="form-group">
-                        <label>House ID</label>
-                        <input type="text" name="house_id" value="{{ request('house_id') }}" class="form-control">
+                        <label>House</label>
+                        <select name="house_id" class="form-control">
+                            <option value="">All</option>
+                            @foreach($houses as $house)
+                                <option value="{{ $house->id }}" @selected(request('house_id') == $house->id)>{{ $house->name }}</option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
                 <div class="col-md-2">
                     <div class="form-group">
-                        <label>Site ID</label>
-                        <input type="text" name="site_id" value="{{ request('site_id') }}" class="form-control">
+                        <label>Site</label>
+                        <select name="site_id" class="form-control">
+                            <option value="">All</option>
+                            @foreach($sites as $site)
+                                <option value="{{ $site->id }}" @selected(request('site_id') == $site->id)>{{ $site->name }}</option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
                 <div class="col-md-2">
@@ -57,6 +67,7 @@
                 </div>
                 <div class="col-12 text-right">
                     <button class="btn btn-theme">Filter</button>
+                    <a href="{{ route('bookings.index', ['view' => 'calendar']) }}" class="btn btn-outline-primary ml-2">Calendar view</a>
                 </div>
             </form>
         </div>

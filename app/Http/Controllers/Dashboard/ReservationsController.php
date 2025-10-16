@@ -136,6 +136,28 @@ class ReservationsController extends Controller
         $row->delete();
         return redirect()->route('reservations.index-list', ['id' => $row->resort_id])->with('status', '#'.$id.' -> reservation deleted!');
     }
+    public function updateDatesAjax(Request $request)
+    {
+        if (! Auth::user()->can('resortdata edit')) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'id' => ['required', 'exists:reservations,id'],
+            'start' => ['required', 'date'],
+            'end' => ['required', 'date'],
+        ]);
+
+        $reservation = Reservations::with('resort')->findOrFail($validated['id']);
+
+        $reservation->start_date = Carbon::parse($validated['start'])->toDateString();
+        $reservation->end_date = Carbon::parse($validated['end'])->toDateString();
+        $reservation->save();
+
+        self::updateTaxAndCommissions($reservation->id, $reservation->price, $reservation->resort_id, $reservation->chanel_id);
+
+        return response()->json(['status' => 'ok']);
+    }
 
     public function getEvent(Request $request)
     {

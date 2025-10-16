@@ -35,11 +35,13 @@ class ServiceBookingsController extends Controller
             'service_id' => ['required', 'exists:services,id'],
             'session_id' => ['nullable', 'exists:service_sessions,id'],
             'date' => ['required', 'date'],
+            'session_starts_at' => ['nullable', 'date'],
             'tier' => ['nullable', 'in:public,member,owner,partner'],
             'currency' => ['required', 'string', 'size:3'],
             'notes' => ['nullable', 'string'],
             'location_start' => ['nullable', 'integer'],
             'location_end' => ['nullable', 'integer'],
+            'total_minor' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         $service = Service::query()->findOrFail($validated['service_id']);
@@ -58,7 +60,7 @@ class ServiceBookingsController extends Controller
             }
         }
 
-        $bookingDate = $session?->starts_at ?? Carbon::parse($validated['date']);
+        $bookingDate = $session?->starts_at ?? Carbon::parse($validated['session_starts_at'] ?? $validated['date']);
 
         $quote = $priceResolver->quote($service, $bookingDate, [
             'tier' => $validated['tier'] ?? 'public',
@@ -70,14 +72,30 @@ class ServiceBookingsController extends Controller
             return Redirect::back()->withErrors(['service_id' => 'No pricing rule matched the request.']);
         }
 
-        $booking = DB::transaction(function () use ($service, $session, $validated, $quote) {
+        $priceMinor = $validated['total_minor'] ?? $quote['price_minor'];
+
+        if (! $session) {
+            $durationMinutes = $service->default_duration_min ?? 60;
+            $startsAt = Carbon::parse($validated['session_starts_at'] ?? $validated['date']);
+            $endsAt = (clone $startsAt)->addMinutes($durationMinutes);
+
+            $session = ServiceSession::create([
+                'service_id' => $service->id,
+                'starts_at' => $startsAt,
+                'ends_at' => $endsAt,
+                'capacity' => $service->capacity,
+                'status' => 'scheduled',
+            ]);
+        }
+
+        $booking = DB::transaction(function () use ($service, $session, $validated, $priceMinor, $quote) {
             /** @var ServiceBooking $booking */
             $booking = ServiceBooking::create([
                 'service_id' => $service->id,
                 'session_id' => $session?->id,
                 'site_id' => $service->site_id,
                 'status' => 'pending',
-                'total_minor' => $quote['price_minor'],
+                'total_minor' => $priceMinor,
                 'currency' => $quote['currency'],
                 'notes' => $validated['notes'] ?? null,
             ]);
@@ -90,7 +108,7 @@ class ServiceBookingsController extends Controller
                 'type' => 'proforma',
                 'number' => $this->generateInvoiceNumber(),
                 'totals_json' => [
-                    'subtotal_minor' => $quote['price_minor'],
+                    'subtotal_minor' => $priceMinor,
                     'tax_rate' => $quote['tax_rate'],
                 ],
                 'status' => 'pending',
@@ -192,6 +210,26 @@ class ServiceBookingsController extends Controller
         }
 
         return Redirect::route('service-bookings.show', $freshBooking)->with('status', 'Booking marked as paid.');
+    }
+
+    public function updateSessionDates(Request $request)
+    {
+        $this->authorize('manage_services');
+
+        $validated = $request->validate([
+            'id' => ['required', 'exists:service_sessions,id'],
+            'start' => ['required', 'date'],
+            'end' => ['required', 'date'],
+        ]);
+
+        $session = ServiceSession::findOrFail($validated['id']);
+        $this->ensureSiteContext($session->service);
+
+        $session->starts_at = Carbon::parse($validated['start']);
+        $session->ends_at = Carbon::parse($validated['end']);
+        $session->save();
+
+        return response()->json(['status' => 'ok']);
     }
 
     private function authorize(string $ability): void

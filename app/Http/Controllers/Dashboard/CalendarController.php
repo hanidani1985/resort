@@ -23,9 +23,10 @@ class CalendarController extends Controller
 
         $resortId = $request->input('house_id');
         $siteId = $request->input('site_id');
+        $serviceId = $request->input('service_id');
 
         $roomEvents = $this->roomReservations($start, $end, $resortId);
-        $serviceEvents = $this->serviceSessions($start, $end, $siteId);
+        $serviceEvents = $this->serviceSessions($start, $end, $siteId, $serviceId);
 
         return Response::json($roomEvents->merge($serviceEvents)->values());
     }
@@ -58,7 +59,7 @@ class CalendarController extends Controller
         });
     }
 
-    private function serviceSessions($start, $end, $siteId)
+    private function serviceSessions($start, $end, $siteId, $serviceId)
     {
         $query = ServiceSession::query()
             ->with('service.site')
@@ -70,8 +71,13 @@ class CalendarController extends Controller
             });
         }
 
-        return $query->get()->map(function ($session) {
+        if ($serviceId) {
+            $query->where('service_id', $serviceId);
+        }
+
+        return $query->with('bookings')->get()->map(function ($session) {
             $service = $session->service;
+            $bookingId = optional($session->bookings->first())->id;
             return [
                 'type' => 'service',
                 'id' => 'service-'.$session->id,
@@ -81,7 +87,9 @@ class CalendarController extends Controller
                 'resource' => $service?->category,
                 'meta' => [
                     'site_id' => $service?->site_id,
+                    'booking_id' => $bookingId,
                 ],
+                'booking_id' => $bookingId,
             ];
         });
     }

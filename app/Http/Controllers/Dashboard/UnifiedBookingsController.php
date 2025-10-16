@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\Reservations;
+use App\Models\Service;
 use App\Models\ServiceBooking;
+use App\Models\Resorts;
+use App\Models\Site;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +27,20 @@ class UnifiedBookingsController extends Controller
             'from' => $request->input('from'),
             'to' => $request->input('to'),
         ];
+        $viewType = $request->input('view', 'list');
+
+        $houses = Resorts::orderBy('name')->get();
+        $sites = Site::orderBy('name')->get();
+        $services = Service::with('site')->orderBy('name')->get();
+
+        if ($viewType === 'calendar') {
+            return view('dashboard.bookings.calendar', [
+                'filters' => $filters,
+                'houses' => $houses,
+                'sites' => $sites,
+                'services' => $services,
+            ]);
+        }
 
         $bookings = $this->getRoomReservations($filters)
             ->merge($this->getServiceBookings($filters))
@@ -33,6 +50,9 @@ class UnifiedBookingsController extends Controller
         return view('dashboard.bookings.index', [
             'bookings' => $bookings,
             'filters' => $filters,
+            'houses' => $houses,
+            'sites' => $sites,
+            'services' => $services,
         ]);
     }
 
